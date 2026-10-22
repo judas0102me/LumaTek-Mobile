@@ -80,8 +80,9 @@ Cómo funciona: la app obtiene un `id_token` con el inicio de sesión nativo de 
 **iOS**
 1. Crear cliente → tipo **iOS** → ID del paquete: `com.lumatek.lumatekMobile`.
 2. Copiar el **ID de cliente de iOS** (se pasa en `GOOGLE_IOS_CLIENT_ID`).
-3. En `ios/Runner/Info.plist`, agregar el **esquema de URL invertido** que muestra Google
-   (`com.googleusercontent.apps.XXXX`):
+3. En `ios/Runner/Info.plist` va el **esquema de URL invertido** que muestra Google
+   (`com.googleusercontent.apps.XXXX`). Ya está configurado para el cliente iOS del proyecto
+   (`604274570998-ff1qarrbj9cpkan0sogg68uaq4rd8hkf`); solo cámbialo si se crea otro cliente:
 
    ```xml
    <key>CFBundleURLTypes</key>
