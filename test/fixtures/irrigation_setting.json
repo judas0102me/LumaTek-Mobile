@@ -1,0 +1,1 @@
+{"data":{"zone":{"id":1,"name":"Zona A","greenhouse_id":1,"greenhouse_name":"Invernadero Norte"},"automatic_enabled":false,"duration_minutes":10,"water_liters":null,"cooldown_minutes":60,"soil_humidity_threshold":{"min_value":40,"max_value":80}}}
