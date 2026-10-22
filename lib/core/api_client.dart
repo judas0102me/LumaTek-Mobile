@@ -30,6 +30,19 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Archivo para enviar en una petición multipart.
+class MultipartUpload {
+  const MultipartUpload({
+    required this.field,
+    required this.bytes,
+    required this.filename,
+  });
+
+  final String field;
+  final List<int> bytes;
+  final String filename;
+}
+
 /// Cliente HTTP con el JWT de la sesión.
 class ApiClient {
   ApiClient({http.Client? client}) : _http = client ?? http.Client();
@@ -76,6 +89,31 @@ class ApiClient {
         () => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body ?? {})),
       );
 
+  /// Envía un formulario multipart (por ejemplo, el chat de Luma con una foto).
+  Future<Json> postMultipart(
+    String path, {
+    Map<String, String> fields = const {},
+    MultipartUpload? file,
+    Duration timeout = _timeout,
+  }) {
+    return _send(() async {
+      final request = http.MultipartRequest('POST', _uri(path))
+        ..headers.addAll({
+          'Accept': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        })
+        ..fields.addAll(fields);
+
+      if (file != null) {
+        request.files.add(
+          http.MultipartFile.fromBytes(file.field, file.bytes, filename: file.filename),
+        );
+      }
+
+      return http.Response.fromStream(await _http.send(request));
+    }, timeout: timeout);
+  }
+
   /// Descarga un archivo (por ejemplo, el PDF de reportes).
   Future<List<int>> download(String path, {Map<String, dynamic>? query}) async {
     final response = await _guard(
@@ -92,8 +130,11 @@ class ApiClient {
     throw _toException(response);
   }
 
-  Future<Json> _send(Future<http.Response> Function() request) async {
-    final response = await _guard(request);
+  Future<Json> _send(
+    Future<http.Response> Function() request, {
+    Duration timeout = _timeout,
+  }) async {
+    final response = await _guard(request, timeout: timeout);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return {};
@@ -104,9 +145,12 @@ class ApiClient {
     throw _toException(response);
   }
 
-  Future<http.Response> _guard(Future<http.Response> Function() request) async {
+  Future<http.Response> _guard(
+    Future<http.Response> Function() request, {
+    Duration timeout = _timeout,
+  }) async {
     try {
-      return await request().timeout(_timeout);
+      return await request().timeout(timeout);
     } on SocketException {
       throw ApiException(
         'No fue posible conectar con el servidor. Revisa que Laravel esté encendido y la URL de la API.',
