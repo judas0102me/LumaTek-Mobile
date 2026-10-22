@@ -6,6 +6,16 @@
 	<string>Luma usa la cámara para que le envíes fotos de tus cultivos y detectar posibles plagas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Luma usa tus fotos para revisar tus cultivos y detectar posibles plagas.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- Esquema invertido del cliente iOS de Google (inicio de sesión con Google) -->
+				<string>com.googleusercontent.apps.604274570998-ff1qarrbj9cpkan0sogg68uaq4rd8hkf</string>
+			</array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
