@@ -782,3 +782,149 @@ class ChatReply {
         remainingToday: asInt(json['remaining_today']),
       );
 }
+
+/*
+|--------------------------------------------------------------------------
+| Mi suscripción (GET /api/company/subscription)
+|--------------------------------------------------------------------------
+*/
+
+/// Plan efectivo de la empresa con sus límites.
+class PlanSummary {
+  PlanSummary({required this.slug, required this.name, required this.limits});
+
+  final String slug;
+  final String name;
+
+  /// max_greenhouses, max_zones_per_greenhouse, max_sensors_per_zone, max_users, max_additional_admins
+  final Map<String, int> limits;
+
+  factory PlanSummary.fromJson(Json json) => PlanSummary(
+        slug: asString(json['slug']) ?? '',
+        name: asString(json['name']) ?? '',
+        limits: asMap(json['limits']).map((key, value) => MapEntry(key, asInt(value) ?? 0)),
+      );
+}
+
+/// Periodo contratado (vigente o renovación programada).
+class SubscriptionPeriod {
+  SubscriptionPeriod({
+    required this.planName,
+    required this.billingPeriod,
+    required this.amount,
+    required this.currency,
+    required this.startsAt,
+    required this.endsAt,
+  });
+
+  final String? planName;
+
+  /// monthly o yearly
+  final String? billingPeriod;
+
+  /// Importe como texto (DECIMAL de Laravel), sin redondeos.
+  final String? amount;
+  final String? currency;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+
+  factory SubscriptionPeriod.fromJson(Json json) => SubscriptionPeriod(
+        planName: asString(json['plan_name']),
+        billingPeriod: asString(json['billing_period']),
+        amount: asString(json['amount']),
+        currency: asString(json['currency']),
+        startsAt: asDate(json['starts_at']),
+        endsAt: asDate(json['ends_at']),
+      );
+}
+
+/// Catálogo actual de Pro.
+class ProOffer {
+  ProOffer({required this.available, this.priceMonthly, this.priceYearly, this.currency});
+
+  final bool available;
+
+  /// null = sin configurar (distinto de cero).
+  final String? priceMonthly;
+  final String? priceYearly;
+  final String? currency;
+
+  factory ProOffer.fromJson(Json json) => ProOffer(
+        available: asBool(json['available']),
+        priceMonthly: asString(json['price_monthly']),
+        priceYearly: asString(json['price_yearly']),
+        currency: asString(json['currency']),
+      );
+}
+
+/// Cotización de Pro solicitada por el propietario.
+class ProQuote {
+  ProQuote({
+    required this.id,
+    required this.billingPeriod,
+    required this.amount,
+    required this.currency,
+    required this.status,
+    required this.issuedAt,
+    required this.expiresAt,
+    required this.contactUrl,
+    required this.contractStartsAt,
+    required this.contractEndsAt,
+  });
+
+  final int id;
+  final String billingPeriod;
+  final String? amount;
+  final String? currency;
+
+  /// pending, expired o confirmed
+  final String status;
+  final DateTime? issuedAt;
+  final DateTime? expiresAt;
+
+  /// mailto: para pedir instrucciones de pago (solo cotizaciones pendientes).
+  final String? contactUrl;
+  final DateTime? contractStartsAt;
+  final DateTime? contractEndsAt;
+
+  factory ProQuote.fromJson(Json json) {
+    final contract = asMap(json['contract']);
+    return ProQuote(
+      id: asInt(json['id']) ?? 0,
+      billingPeriod: asString(json['billing_period']) ?? '',
+      amount: asString(json['amount']),
+      currency: asString(json['currency']),
+      status: asString(json['status']) ?? 'pending',
+      issuedAt: asDate(json['issued_at']),
+      expiresAt: asDate(json['expires_at']),
+      contactUrl: asString(json['contact_url']),
+      contractStartsAt: asDate(contract['starts_at']),
+      contractEndsAt: asDate(contract['ends_at']),
+    );
+  }
+}
+
+/// Todo lo que muestra "Mi suscripción".
+class SubscriptionInfo {
+  SubscriptionInfo({
+    required this.plan,
+    required this.current,
+    required this.renewals,
+    required this.pro,
+    required this.quotes,
+  });
+
+  final PlanSummary? plan;
+  final SubscriptionPeriod? current;
+  final List<SubscriptionPeriod> renewals;
+  final ProOffer pro;
+  final List<ProQuote> quotes;
+
+  factory SubscriptionInfo.fromJson(Json json) => SubscriptionInfo(
+        plan: json['plan'] == null ? null : PlanSummary.fromJson(asMap(json['plan'])),
+        current: json['current'] == null ? null : SubscriptionPeriod.fromJson(asMap(json['current'])),
+        renewals: asList(json['renewals']).map(SubscriptionPeriod.fromJson).toList(),
+        pro: ProOffer.fromJson(asMap(json['pro'])),
+        quotes: asList(json['quotes']).map(ProQuote.fromJson).toList(),
+      );
+}
