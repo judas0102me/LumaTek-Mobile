@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import '../core/api_client.dart';
 import '../core/json.dart';
 import '../models/models.dart';
+import 'luma_chat_controller.dart';
 
 /// Todos los endpoints de la API de LumaTek que usa la app.
-class LumatekApi {
+class LumatekApi implements LumaChatApi {
   LumatekApi(this.client);
 
   final ApiClient client;
@@ -280,5 +283,28 @@ class LumatekApi {
   Future<String> saveCompany(Json data) async {
     final json = await client.put('/company/settings', data);
     return asString(json['message']) ?? 'Datos guardados.';
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | Luma (asistente)
+  |--------------------------------------------------------------------------
+  */
+
+  /// Claude puede tardar más que el resto de la API.
+  static const _chatTimeout = Duration(seconds: 60);
+
+  @override
+  Future<ChatReply> chat(List<ChatTurn> messages, {ChatImage? image}) async {
+    final json = await client.postMultipart(
+      '/chat',
+      fields: {'messages': jsonEncode(messages.map((m) => m.toJson()).toList())},
+      file: image == null
+          ? null
+          : MultipartUpload(field: 'image', bytes: image.bytes, filename: image.filename),
+      timeout: _chatTimeout,
+    );
+
+    return ChatReply.fromJson(json);
   }
 }

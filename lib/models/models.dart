@@ -740,3 +740,45 @@ class Company {
     );
   }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Luma (asistente)
+|--------------------------------------------------------------------------
+*/
+
+/// Un mensaje de la conversación con Luma.
+class ChatTurn {
+  const ChatTurn({required this.role, required this.content, this.hadImage = false});
+
+  /// user o assistant
+  final String role;
+  final String content;
+
+  /// Solo para mostrar "📷 imagen enviada"; la foto no se guarda.
+  final bool hadImage;
+
+  /// Lo que espera POST /api/chat.
+  Json toJson() => {'role': role, 'content': content};
+}
+
+/// Foto adjunta a una pregunta (ya reducida por image_picker).
+class ChatImage {
+  const ChatImage({required this.bytes, required this.filename});
+
+  final List<int> bytes;
+  final String filename;
+}
+
+/// Respuesta de POST /api/chat.
+class ChatReply {
+  ChatReply({required this.reply, required this.remainingToday});
+
+  final String reply;
+  final int? remainingToday;
+
+  factory ChatReply.fromJson(Json json) => ChatReply(
+        reply: asString(json['reply']) ?? '',
+        remainingToday: asInt(json['remaining_today']),
+      );
+}

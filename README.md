@@ -14,6 +14,8 @@ App móvil (Flutter) de LumaTek para monitorear invernaderos. Usa la misma API c
 
 Login con correo y contraseña, registro, recuperación de contraseña e inicio de sesión con Google.
 
+**Luma**, el asistente de LumaTek, está en el botón flotante de todas las pestañas: resume tus invernaderos, da consejos agronómicos y revisa fotos de posibles plagas (cámara o galería). Usa `POST /api/chat` del backend (contrato en `docs/chatbot.md` de LumaTek-Web). La conversación vive en memoria: se borra al cerrar sesión o la app. El backend necesita `ANTHROPIC_API_KEY` en su `.env`; sin ella, Luma responde "no disponible".
+
 ## Requisitos
 
 - Flutter 3.44 o superior
@@ -120,6 +122,7 @@ lib/
   services/
     auth_service.dart      Sesión (token en Keychain/Keystore), login, registro, Google
     lumatek_api.dart       Un método por cada endpoint
+    luma_chat_controller.dart  Conversación con Luma (historial en memoria)
   widgets/                 Componentes compartidos
   screens/                 Pantallas
 test/
