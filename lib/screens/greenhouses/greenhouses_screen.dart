@@ -43,6 +43,8 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Invernaderos')),
       floatingActionButton: FloatingActionButton.extended(
+        // Etiqueta propia: las pestañas del panel viven a la vez (IndexedStack).
+        heroTag: 'greenhouses-new',
         onPressed: _create,
         icon: const Icon(Icons.add),
         label: const Text('Nuevo'),

@@ -85,6 +85,8 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Riego')),
       floatingActionButton: FloatingActionButton.extended(
+        // Etiqueta propia: las pestañas del panel viven a la vez (IndexedStack).
+        heroTag: 'irrigation-start',
         onPressed: _start,
         icon: const Icon(Icons.water_drop),
         label: const Text('Iniciar riego'),
