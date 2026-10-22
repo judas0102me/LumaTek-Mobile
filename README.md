@@ -109,6 +109,41 @@ Cómo funciona: la app obtiene un `id_token` con el inicio de sesión nativo de 
 
 Cada integrante del equipo tiene su propia SHA-1, así que cada uno necesita su cliente de Android (o agregar su huella).
 
+## Si usas Windows
+
+La app funciona igual en Windows **para Android** (emulador o celular). **iOS solo se puede compilar y probar en una Mac** con Xcode.
+
+**Requisitos:** Flutter, Android Studio (con un emulador creado en *Device Manager*) y Git for Windows. Verifica con `flutter doctor`.
+
+**Backend:** levanta LumaTek-Web en tu máquina (`php artisan serve`). El emulador de Android lo encuentra solo en `http://10.0.2.2:8000/api`, igual que en Mac.
+
+**Celular físico:** busca tu IP con `ipconfig` (línea *Dirección IPv4*), arranca el backend con `php artisan serve --host=0.0.0.0` y ejecuta:
+
+```powershell
+flutter run --dart-define=API_URL=http://192.168.1.50:8000/api
+```
+
+Si el celular no conecta, permite PHP en el Firewall de Windows (red privada).
+
+**Inicio de sesión con Google en Android:**
+
+1. Obtén la SHA-1 de tu llave de depuración (existe después del primer `flutter run` en Android):
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v `
+     -keystore "$env:USERPROFILE\.android\debug.keystore" `
+     -alias androiddebugkey -storepass android -keypass android | Select-String SHA1
+   ```
+
+2. Agrégala al cliente **Android** de Google Cloud (paquete `com.lumatek.lumatek_mobile`), como se explica arriba.
+3. Ejecuta con el ID web (el de iOS no hace falta):
+
+   ```powershell
+   flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=<GOOGLE_CLIENT_ID del .env de Laravel>
+   ```
+
+**Fines de línea:** el repositorio fija LF con `.gitattributes`, así que no hace falta configurar nada. Si al clonar ves archivos "modificados" sin haberlos tocado, ejecuta `git add --renormalize .` y revisa que el diff quede vacío.
+
 ## Estructura
 
 ```
