@@ -8,6 +8,7 @@ import '../widgets/common.dart';
 import 'history_screen.dart';
 import 'reports_screen.dart';
 import 'settings_screen.dart';
+import 'subscription_screen.dart';
 import 'users_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -77,6 +78,13 @@ class MoreScreen extends StatelessWidget {
                     title: const Text('Configuración'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => open(const SettingsScreen()),
+                  ),
+                  // Solo el propietario puede gestionarla; la pantalla lo explica si no lo es.
+                  ListTile(
+                    leading: const Icon(Icons.workspace_premium_outlined),
+                    title: const Text('Mi suscripción'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => open(const SubscriptionScreen()),
                   ),
                 ],
               ),

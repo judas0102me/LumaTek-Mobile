@@ -5,8 +5,16 @@ import '../core/json.dart';
 import '../models/models.dart';
 import 'luma_chat_controller.dart';
 
+/// Lo que necesita "Mi suscripción" de la API (permite usar una API falsa en pruebas).
+abstract interface class SubscriptionApi {
+  Future<SubscriptionInfo> subscription();
+
+  /// Devuelve el id de la cotización. La misma [requestKey] recupera la misma cotización.
+  Future<int> requestProQuote(String billingPeriod, String requestKey);
+}
+
 /// Todos los endpoints de la API de LumaTek que usa la app.
-class LumatekApi implements LumaChatApi {
+class LumatekApi implements LumaChatApi, SubscriptionApi {
   LumatekApi(this.client);
 
   final ApiClient client;
@@ -306,5 +314,25 @@ class LumatekApi implements LumaChatApi {
     );
 
     return ChatReply.fromJson(json);
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | Mi suscripción (solo el propietario de la empresa)
+  |--------------------------------------------------------------------------
+  */
+
+  @override
+  Future<SubscriptionInfo> subscription() async =>
+      SubscriptionInfo.fromJson(await client.get('/company/subscription'));
+
+  @override
+  Future<int> requestProQuote(String billingPeriod, String requestKey) async {
+    final json = await client.post('/company/pro/quotes', {
+      'billing_period': billingPeriod,
+      'request_key': requestKey,
+    });
+
+    return asInt(asMap(json['quote'])['id']) ?? 0;
   }
 }

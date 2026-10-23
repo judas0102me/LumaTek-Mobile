@@ -10,11 +10,13 @@ App móvil (Flutter) de LumaTek para monitorear invernaderos. Usa la misma API c
 | Invernaderos | Crear y editar invernaderos → zonas → dispositivos → sensores; riego manual y automático por zona |
 | Alertas | Filtrar por estado, marcar como atendida o resuelta |
 | Riego | Riegos en curso (finalizar o cancelar), recientes, iniciar un riego |
-| Más | Historial con gráfica, reportes (con PDF), usuarios y configuración (solo administradores), cerrar sesión |
+| Más | Historial con gráfica, reportes (con PDF), usuarios, configuración y **Mi suscripción** (solo administradores), cerrar sesión |
 
 Login con correo y contraseña, registro, recuperación de contraseña e inicio de sesión con Google.
 
 **Luma**, el asistente de LumaTek, está en el botón flotante de todas las pestañas: resume tus invernaderos, da consejos agronómicos y revisa fotos de posibles plagas (cámara o galería). Usa `POST /api/chat` del backend (contrato en `docs/chatbot.md` de LumaTek-Web). La conversación vive en memoria: se borra al cerrar sesión o la app. El backend necesita `ANTHROPIC_API_KEY` en su `.env`; sin ella, Luma responde "no disponible".
+
+**Mi suscripción** (en Más) muestra el plan efectivo con sus límites, el periodo vigente, las renovaciones y las cotizaciones de Pro, y permite solicitar Pro (mensual o anual). Solo el propietario de la empresa puede verla, igual que en la web. Usa `GET /api/company/subscription` y `POST /api/company/pro/quotes` (contrato en `docs/subscription-api.md` de LumaTek-Web). Solicitar una cotización no activa Pro: se activa cuando un superadmin verifica el pago.
 
 ## Requisitos
 
