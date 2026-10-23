@@ -1,0 +1,19 @@
+<!-- Capa frontal del icono adaptable de Android (fondo transparente, con margen). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="hoja" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#12562C"/>
+      <stop offset="1" stop-color="#2E8B4A"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(512 512) scale(0.62) translate(-512 -512)">
+  <!-- Anillo casi completo: la abertura queda donde sale el tallo (abajo a la izquierda) -->
+  <path d="M 177 730 A 400 400 0 1 1 294 847" fill="none" stroke="#176B37" stroke-width="24" stroke-linecap="round"/>
+  <!-- Hoja -->
+  <path d="M 338 702 C 236 480 410 262 792 236 C 798 548 612 784 338 702 Z" fill="url(#hoja)"/>
+  <!-- Nervadura curva, dentro de la hoja -->
+  <path d="M 348 690 Q 520 548 702 334" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+  <!-- Tallo -->
+  <path d="M 236 800 L 352 686" fill="none" stroke="#176B37" stroke-width="30" stroke-linecap="round"/>
+</g>
+</svg>
