@@ -44,6 +44,8 @@ void main() {
           body = {'message': 'Estado actualizado.'};
         } else if (path.endsWith('/zones')) {
           body = {'data': zones};
+        } else if (path.endsWith('/soil-moisture/history')) {
+          body = fixture('soil_history');
         } else if (path.endsWith('/dashboard')) {
           body = fixture('dashboard');
         } else {
@@ -106,5 +108,18 @@ void main() {
     await open(tester);
 
     expect(find.text('Restringido por el plan'), findsOneWidget);
+  });
+
+  testWidgets('un invernadero activo muestra la humedad del suelo de las últimas 24 h', (tester) async {
+    await open(tester);
+
+    expect(find.text('Humedad del suelo · últimas 24 h'), findsOneWidget);
+    expect(find.text('7 lecturas'), findsOneWidget);
+  });
+
+  testWidgets('restringido o inactivo no muestra la humedad del suelo', (tester) async {
+    greenhouse = {...greenhouse, 'plan_restricted': true};
+    await open(tester);
+    expect(find.text('Humedad del suelo · últimas 24 h'), findsNothing);
   });
 }

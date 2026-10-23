@@ -959,3 +959,53 @@ class SubscriptionInfo {
         quotes: asList(json['quotes']).map(ProQuote.fromJson).toList(),
       );
 }
+
+/*
+|--------------------------------------------------------------------------
+| Humedad del suelo, últimas 24 h (GET /greenhouses/{id}/soil-moisture/history)
+|--------------------------------------------------------------------------
+*/
+
+class SoilReading {
+  SoilReading({required this.humidity, required this.recordedAt});
+
+  final double? humidity;
+  final DateTime? recordedAt;
+
+  factory SoilReading.fromJson(Json json) => SoilReading(
+        humidity: asDouble(json['humidity']),
+        recordedAt: asDate(json['recorded_at']),
+      );
+}
+
+/// Lecturas del primer sensor activo de humedad del suelo del invernadero
+/// (mismo criterio que la web).
+class SoilHistory {
+  SoilHistory({
+    required this.sensorName,
+    required this.hasSensor,
+    required this.totalReadings,
+    required this.readings,
+  });
+
+  final String? sensorName;
+  final bool hasSensor;
+  final int totalReadings;
+
+  /// En el orden de la API: de la más antigua a la más reciente.
+  final List<SoilReading> readings;
+
+  /// Para mostrar: la más reciente primero, como en la web.
+  List<SoilReading> get newestFirst => readings.reversed.toList();
+
+  factory SoilHistory.fromJson(Json json) {
+    final data = asMap(json['data']);
+    final readings = asList(data['readings']).map(SoilReading.fromJson).toList();
+    return SoilHistory(
+      sensorName: asString(data['sensor_name']),
+      hasSensor: data['sensor_id'] != null,
+      totalReadings: asInt(data['total_readings']) ?? readings.length,
+      readings: readings,
+    );
+  }
+}

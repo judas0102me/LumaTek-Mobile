@@ -7,7 +7,7 @@ App móvil (Flutter) de LumaTek para monitorear invernaderos. Usa la misma API c
 | Pestaña | Qué hace |
 |---|---|
 | Inicio | Resumen, lecturas actuales de cada invernadero y alertas recientes |
-| Invernaderos | Crear, editar, activar y desactivar invernaderos → zonas → dispositivos → sensores; riego manual y automático por zona o para todas las zonas |
+| Invernaderos | Crear, editar, activar y desactivar invernaderos → zonas → dispositivos → sensores; humedad del suelo de las últimas 24 h; riego manual y automático por zona o para todas las zonas |
 | Alertas | Filtrar por estado, marcar como atendida o resuelta |
 | Riego | Riegos en curso (finalizar o cancelar), recientes, iniciar un riego |
 | Más | Historial con gráfica, reportes (con PDF), usuarios, configuración y **Mi suscripción** (solo administradores), cerrar sesión |
