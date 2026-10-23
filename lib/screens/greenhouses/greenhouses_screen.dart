@@ -27,7 +27,9 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().greenhouses();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.catchError((_) => <Greenhouse>[]);
   }
 

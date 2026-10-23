@@ -28,7 +28,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().dashboard();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.catchError((_) => DashboardData.fromJson({}));
   }
 

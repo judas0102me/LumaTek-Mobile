@@ -26,7 +26,9 @@ class _UsersScreenState extends State<UsersScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().users();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.then((_) {}, onError: (_) {});
   }
 

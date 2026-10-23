@@ -77,7 +77,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(title: const Text('Configuración')),
       body: AsyncBody<Company>(
         future: _future,
-        onRetry: () => setState(() => _future = context.read<LumatekApi>().company()),
+        onRetry: () => setState(() {
+          _future = context.read<LumatekApi>().company();
+        }),
         builder: (context, company) {
           _fill(company);
           return Form(
