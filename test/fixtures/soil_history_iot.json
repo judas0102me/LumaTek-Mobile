@@ -1,0 +1,161 @@
+{
+ "data": {
+  "greenhouse_id": 4,
+  "period_hours": 24,
+  "total_readings": 3,
+  "readings": [
+   {
+    "id": 463,
+    "reading_key": "readings:463",
+    "sensor_id": 9,
+    "value": 2.2,
+    "unit": "%",
+    "measurement_type": "soil_humidity",
+    "recorded_at": "2026-10-23 06:50:26",
+    "recorded_at_iso": "2026-10-23T12:50:26+00:00",
+    "received_at": "2026-10-23 06:50:26",
+    "source": "iot",
+    "provenance": "physical_iot",
+    "source_label": "IoT físico",
+    "calibration_snapshot": {
+     "dry": 3080,
+     "wet": 935
+    },
+    "interval_snapshot": 30,
+    "metadata_origin": "captured",
+    "sensor": {
+     "id": 9,
+     "name": "HW-390 humedad del suelo",
+     "code": "HW390-8BDD64",
+     "type": "soil_humidity",
+     "unit": "%",
+     "status": "active"
+    },
+    "device": {
+     "id": 3,
+     "name": "ESP32 prueba"
+    },
+    "zone": {
+     "id": 4,
+     "name": "Zona A"
+    },
+    "greenhouse": {
+     "id": 4,
+     "name": "Invernadero de pruebas IoT"
+    },
+    "humidity": 2.2
+   },
+   {
+    "id": 466,
+    "reading_key": "readings:466",
+    "sensor_id": 9,
+    "value": 2,
+    "unit": "%",
+    "measurement_type": "soil_humidity",
+    "recorded_at": "2026-10-23 06:50:57",
+    "recorded_at_iso": "2026-10-23T12:50:57+00:00",
+    "received_at": "2026-10-23 06:50:57",
+    "source": "iot",
+    "provenance": "physical_iot",
+    "source_label": "IoT físico",
+    "calibration_snapshot": {
+     "dry": 3080,
+     "wet": 935
+    },
+    "interval_snapshot": 30,
+    "metadata_origin": "captured",
+    "sensor": {
+     "id": 9,
+     "name": "HW-390 humedad del suelo",
+     "code": "HW390-8BDD64",
+     "type": "soil_humidity",
+     "unit": "%",
+     "status": "active"
+    },
+    "device": {
+     "id": 3,
+     "name": "ESP32 prueba"
+    },
+    "zone": {
+     "id": 4,
+     "name": "Zona A"
+    },
+    "greenhouse": {
+     "id": 4,
+     "name": "Invernadero de pruebas IoT"
+    },
+    "humidity": 2
+   },
+   {
+    "id": 469,
+    "reading_key": "readings:469",
+    "sensor_id": 9,
+    "value": 2.4,
+    "unit": "%",
+    "measurement_type": "soil_humidity",
+    "recorded_at": "2026-10-23 06:51:26",
+    "recorded_at_iso": "2026-10-23T12:51:26+00:00",
+    "received_at": "2026-10-23 06:51:26",
+    "source": "iot",
+    "provenance": "physical_iot",
+    "source_label": "IoT físico",
+    "calibration_snapshot": {
+     "dry": 3080,
+     "wet": 935
+    },
+    "interval_snapshot": 30,
+    "metadata_origin": "captured",
+    "sensor": {
+     "id": 9,
+     "name": "HW-390 humedad del suelo",
+     "code": "HW390-8BDD64",
+     "type": "soil_humidity",
+     "unit": "%",
+     "status": "active"
+    },
+    "device": {
+     "id": 3,
+     "name": "ESP32 prueba"
+    },
+    "zone": {
+     "id": 4,
+     "name": "Zona A"
+    },
+    "greenhouse": {
+     "id": 4,
+     "name": "Invernadero de pruebas IoT"
+    },
+    "humidity": 2.4
+   }
+  ],
+  "summary": {
+   "total_readings": 152,
+   "unit": "%",
+   "minimum": 0,
+   "maximum": 100,
+   "average": 11.06,
+   "by_unit": [
+    {
+     "unit": "%",
+     "total_readings": 152,
+     "minimum": 0,
+     "maximum": 100,
+     "average": 11.06,
+     "provenance_counts": {
+      "physical_iot": 92,
+      "manual_or_simulated": 0,
+      "unverified_iot": 60
+     }
+    }
+   ]
+  },
+  "pagination": {
+   "page": 1,
+   "per_page": 200,
+   "total": 3,
+   "from": 1,
+   "to": 3,
+   "last_page": 1
+  }
+ }
+}

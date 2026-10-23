@@ -39,6 +39,25 @@ void main() {
     expect(history.newestFirst, isEmpty);
   });
 
+  test('SoilHistory lee el formato de la API con lecturas IoT (lista por lectura, sin sensor_id global)', () {
+    final history = SoilHistory.fromJson(fixture('soil_history_iot'));
+
+    expect(history.hasSensor, isTrue);
+    expect(history.sensorName, 'HW-390 humedad del suelo');
+    expect(history.totalReadings, 3);
+    expect(history.newestFirst.first.humidity, 2.4);
+    expect(history.newestFirst.last.humidity, 2.2);
+  });
+
+  test('formato con IoT sin lecturas: no afirma que falte el sensor (igual que la web)', () {
+    final history = SoilHistory.fromJson({
+      'data': {'greenhouse_id': 4, 'period_hours': 24, 'total_readings': 0, 'readings': [], 'pagination': {'total': 0}},
+    });
+
+    expect(history.hasSensor, isTrue);
+    expect(history.newestFirst, isEmpty);
+  });
+
   test('LumatekApi.soilHistory consulta el invernadero indicado', () async {
     late http.Request sent;
     final api = LumatekApi(
@@ -102,6 +121,14 @@ void main() {
 
       expect(find.text('62.0 %'), findsOneWidget);
       expect(find.text('Ver menos'), findsOneWidget);
+    });
+
+    testWidgets('con el formato IoT muestra las lecturas reales', (tester) async {
+      await open(tester, fixtureName: 'soil_history_iot');
+
+      expect(find.text('3 lecturas'), findsOneWidget);
+      expect(find.text('2.4 %'), findsOneWidget);
+      expect(find.text('Este invernadero no tiene sensor de humedad del suelo.'), findsNothing);
     });
 
     testWidgets('sin lecturas muestra el mismo mensaje que la web', (tester) async {

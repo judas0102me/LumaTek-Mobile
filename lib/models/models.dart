@@ -1000,10 +1000,17 @@ class SoilHistory {
 
   factory SoilHistory.fromJson(Json json) {
     final data = asMap(json['data']);
-    final readings = asList(data['readings']).map(SoilReading.fromJson).toList();
+    final rawReadings = asList(data['readings']);
+    final readings = rawReadings.map(SoilReading.fromJson).toList();
+    // Formato anterior: sensor_id/sensor_name en `data` (null = sin sensor).
+    // Formato con IoT (LumaTek-Web PR #47): cada lectura trae su `sensor` y la
+    // API ya no indica si falta el sensor; como la web, solo se distingue
+    // «sin lecturas».
+    final legacy = data.containsKey('sensor_id');
+    final firstSensor = rawReadings.isEmpty ? <String, dynamic>{} : asMap(asMap(rawReadings.first)['sensor']);
     return SoilHistory(
-      sensorName: asString(data['sensor_name']),
-      hasSensor: data['sensor_id'] != null,
+      sensorName: asString(data['sensor_name']) ?? asString(firstSensor['name']),
+      hasSensor: legacy ? data['sensor_id'] != null : true,
       totalReadings: asInt(data['total_readings']) ?? readings.length,
       readings: readings,
     );
