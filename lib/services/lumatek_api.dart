@@ -43,6 +43,14 @@ class LumatekApi implements LumaChatApi {
     return asString(json['message']) ?? 'Invernadero guardado.';
   }
 
+  Future<String> setGreenhouseStatus(int greenhouseId, bool active) async {
+    final json = await client.patch(
+      '/greenhouses/$greenhouseId/status',
+      {'status': active ? 'active' : 'inactive'},
+    );
+    return asString(json['message']) ?? 'Estado actualizado.';
+  }
+
   /*
   |--------------------------------------------------------------------------
   | Zonas
@@ -85,6 +93,11 @@ class LumatekApi implements LumaChatApi {
     return asString(json['message']) ?? 'Dispositivo registrado.';
   }
 
+  Future<String> updateDevice(int deviceId, Json data) async {
+    final json = await client.put('/devices/$deviceId', data);
+    return asString(json['message']) ?? 'Dispositivo actualizado.';
+  }
+
   Future<String> setDeviceStatus(int deviceId, bool active) async {
     final json = await client.patch(
       '/devices/$deviceId/status',
@@ -101,6 +114,11 @@ class LumatekApi implements LumaChatApi {
   Future<String> createSensor(int deviceId, Json data) async {
     final json = await client.post('/devices/$deviceId/sensors', data);
     return asString(json['message']) ?? 'Sensor registrado.';
+  }
+
+  Future<String> updateSensor(int sensorId, Json data) async {
+    final json = await client.put('/sensors/$sensorId', data);
+    return asString(json['message']) ?? 'Sensor actualizado.';
   }
 
   Future<String> setSensorStatus(int sensorId, bool active) async {
@@ -185,6 +203,12 @@ class LumatekApi implements LumaChatApi {
 
   Future<String> saveIrrigationSetting(int zoneId, Json data) async {
     final json = await client.put('/zones/$zoneId/irrigation-setting', data);
+    return asString(json['message']) ?? 'Configuración guardada.';
+  }
+
+  /// Aplica la misma configuración a todas las zonas activas del invernadero.
+  Future<String> saveGreenhouseIrrigationSetting(int greenhouseId, Json data) async {
+    final json = await client.put('/greenhouses/$greenhouseId/irrigation-setting', data);
     return asString(json['message']) ?? 'Configuración guardada.';
   }
 
