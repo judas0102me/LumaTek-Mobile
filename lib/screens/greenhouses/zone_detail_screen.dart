@@ -48,7 +48,9 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
 
   Future<void> _reload() async {
     final future = _load();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.then((_) {}, onError: (_) {});
   }
 
@@ -66,6 +68,7 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
           name: data['name'] as String,
           description: data['description'] as String?,
           status: _zone.status,
+          planRestricted: _zone.planRestricted,
           devicesCount: _zone.devicesCount,
         );
       });
@@ -94,6 +97,20 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
     if (ok) _reload();
   }
 
+  Future<void> _editDevice(Device device) async {
+    final data = await showDeviceForm(context, device: device);
+    if (data == null || !mounted) return;
+    final ok = await runAction(context, () => _api.updateDevice(device.id, data));
+    if (ok) _reload();
+  }
+
+  Future<void> _editSensor(Sensor sensor) async {
+    final data = await showSensorForm(context, sensor: sensor);
+    if (data == null || !mounted) return;
+    final ok = await runAction(context, () => _api.updateSensor(sensor.id, data));
+    if (ok) _reload();
+  }
+
   Future<void> _addSensor(Device device) async {
     final data = await showSensorForm(context);
     if (data == null || !mounted) return;
@@ -116,11 +133,14 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Zona bloqueada por el plan: se puede consultar, pero sin acciones.
+    final restricted = _zone.planRestricted;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_zone.name),
         actions: [
-          PopupMenuButton<String>(
+          if (!restricted) PopupMenuButton<String>(
             onSelected: (value) => switch (value) {
               'edit' => _editZone(),
               'status' => _toggleZone(),
@@ -136,11 +156,13 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addDevice,
-        icon: const Icon(Icons.add),
-        label: const Text('Dispositivo'),
-      ),
+      floatingActionButton: restricted
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _addDevice,
+              icon: const Icon(Icons.add),
+              label: const Text('Dispositivo'),
+            ),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: ListView(
@@ -151,11 +173,12 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
               style: const TextStyle(color: LumaColors.muted),
             ),
             const SizedBox(height: 16),
+            if (restricted) const PlanRestrictedNotice(what: 'Esta zona'),
             Row(
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: _zone.isActive ? _irrigate : null,
+                    onPressed: _zone.isActive && !restricted ? _irrigate : null,
                     icon: const Icon(Icons.water_drop),
                     label: const Text('Regar'),
                   ),
@@ -163,9 +186,11 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => IrrigationSettingScreen(zone: _zone)),
-                    ),
+                    onPressed: restricted
+                        ? null
+                        : () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => IrrigationSettingScreen(zone: _zone)),
+                            ),
                     icon: const Icon(Icons.tune),
                     label: const Text('Riego auto.'),
                   ),
@@ -188,6 +213,9 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
                     for (final item in items) ...[
                       _DeviceCard(
                         item: item,
+                        readOnly: restricted,
+                        onEdit: () => _editDevice(item.device),
+                        onEditSensor: _editSensor,
                         onAddSensor: () => _addSensor(item.device),
                         onToggle: () async {
                           final ok = await runAction(
@@ -220,12 +248,20 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
 class _DeviceCard extends StatelessWidget {
   const _DeviceCard({
     required this.item,
+    required this.readOnly,
+    required this.onEdit,
+    required this.onEditSensor,
     required this.onAddSensor,
     required this.onToggle,
     required this.onToggleSensor,
   });
 
   final _DeviceWithSensors item;
+
+  /// Zona restringida por el plan: sin acciones.
+  final bool readOnly;
+  final VoidCallback onEdit;
+  final void Function(Sensor) onEditSensor;
   final VoidCallback onAddSensor;
   final VoidCallback onToggle;
   final void Function(Sensor) onToggleSensor;
@@ -245,9 +281,15 @@ class _DeviceCard extends StatelessWidget {
               '${d.deviceCode} · ${d.connectionType}\nÚltima conexión: ${timeAgo(d.lastConnectionAt)}',
             ),
             isThreeLine: true,
-            trailing: PopupMenuButton<String>(
-              onSelected: (v) => v == 'sensor' ? onAddSensor() : onToggle(),
+            trailing: readOnly ? null : PopupMenuButton<String>(
+              tooltip: 'Opciones del dispositivo',
+              onSelected: (v) => switch (v) {
+                'edit' => onEdit(),
+                'sensor' => onAddSensor(),
+                _ => onToggle(),
+              },
               itemBuilder: (_) => [
+                const PopupMenuItem(value: 'edit', child: Text('Editar dispositivo')),
                 const PopupMenuItem(value: 'sensor', child: Text('Agregar sensor')),
                 PopupMenuItem(
                   value: 'status',
@@ -257,7 +299,7 @@ class _DeviceCard extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-          if (item.sensors.isEmpty)
+          if (item.sensors.isEmpty && !readOnly)
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextButton.icon(
@@ -276,15 +318,20 @@ class _DeviceCard extends StatelessWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    s.isActive
-                        ? Text(
-                            formatValue(s.latestValue, s.unit),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                          )
-                        : const StatusChip(label: 'Inactivo', tone: Tone.neutral),
-                    PopupMenuButton<String>(
-                      onSelected: (_) => onToggleSensor(s),
+                    if (s.planRestricted)
+                      const PlanRestrictedChip()
+                    else if (s.isActive)
+                      Text(
+                        formatValue(s.latestValue, s.unit),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      )
+                    else
+                      const StatusChip(label: 'Inactivo', tone: Tone.neutral),
+                    if (!readOnly && !s.planRestricted) PopupMenuButton<String>(
+                      tooltip: 'Opciones del sensor',
+                      onSelected: (v) => v == 'edit' ? onEditSensor(s) : onToggleSensor(s),
                       itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'edit', child: Text('Editar sensor')),
                         PopupMenuItem(
                           value: 'status',
                           child: Text(s.isActive ? 'Desactivar sensor' : 'Activar sensor'),

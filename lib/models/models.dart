@@ -321,6 +321,9 @@ class Sensor {
     required this.unit,
     required this.status,
     this.planRestricted = false,
+    this.model,
+    this.positionX,
+    this.positionY,
     required this.latestValue,
     required this.latestAt,
   });
@@ -336,6 +339,11 @@ class Sensor {
 
   /// Bloqueado porque excede los límites del plan de la empresa.
   final bool planRestricted;
+
+  /// Datos que la app no edita pero debe conservar al guardar (mapa de la web).
+  final String? model;
+  final double? positionX;
+  final double? positionY;
   final double? latestValue;
   final DateTime? latestAt;
 
@@ -351,6 +359,9 @@ class Sensor {
       unit: asString(json['unit']) ?? '',
       status: asString(json['status']) ?? 'active',
       planRestricted: asBool(json['plan_restricted']),
+      model: asString(json['model']),
+      positionX: asDouble(json['position_x']),
+      positionY: asDouble(json['position_y']),
       latestValue: asDouble(reading['value']),
       latestAt: asDate(reading['recorded_at']),
     );
