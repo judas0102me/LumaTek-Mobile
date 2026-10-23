@@ -7,6 +7,7 @@ import '../../services/lumatek_api.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/forms.dart';
+import '../../widgets/soil_history_card.dart';
 import '../dashboard_screen.dart';
 import 'greenhouse_form_screen.dart';
 import 'zone_detail_screen.dart';
@@ -182,6 +183,8 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                       ),
                     ),
                   ),
+                // Igual que la web: lecturas de humedad del suelo de las últimas 24 h.
+                if (active && !restricted) SoilHistoryCard(greenhouseId: g.id),
                 const SectionTitle('Información'),
                 Card(
                   child: Column(

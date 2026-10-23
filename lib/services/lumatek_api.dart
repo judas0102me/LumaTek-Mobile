@@ -51,6 +51,10 @@ class LumatekApi implements LumaChatApi, SubscriptionApi {
     return asString(json['message']) ?? 'Invernadero guardado.';
   }
 
+  /// Lecturas de humedad del suelo de las últimas 24 horas.
+  Future<SoilHistory> soilHistory(int greenhouseId) async =>
+      SoilHistory.fromJson(await client.get('/greenhouses/$greenhouseId/soil-moisture/history'));
+
   Future<String> setGreenhouseStatus(int greenhouseId, bool active) async {
     final json = await client.patch(
       '/greenhouses/$greenhouseId/status',
