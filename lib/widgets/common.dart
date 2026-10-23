@@ -306,3 +306,36 @@ class MessageBox extends StatelessWidget {
     );
   }
 }
+
+/// Etiqueta para elementos bloqueados por los límites del plan (plan_restricted).
+class PlanRestrictedChip extends StatelessWidget {
+  const PlanRestrictedChip({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const StatusChip(label: 'Restringido por el plan', tone: Tone.warning);
+}
+
+/// Aviso en el detalle de un elemento restringido por el plan.
+class PlanRestrictedNotice extends StatelessWidget {
+  const PlanRestrictedNotice({super.key, required this.what});
+
+  /// Por ejemplo "Esta zona" o "Este invernadero".
+  final String what;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = Tone.warning.colors;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      child: Text(
+        '$what excede los límites de tu plan, así que no se puede modificar ni regar. '
+        'El propietario puede solicitar Pro en Más → Mi suscripción.',
+        style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}

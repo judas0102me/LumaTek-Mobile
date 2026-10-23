@@ -58,7 +58,11 @@ class _ReadingsTabState extends State<_ReadingsTab> with AutomaticKeepAliveClien
         endDate: apiDate(_range.end),
       );
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    setState(() {
+      _future = _load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +251,11 @@ class _IrrigationsTabState extends State<_IrrigationsTab> with AutomaticKeepAliv
         endDate: apiDate(_range.end),
       );
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    setState(() {
+      _future = _load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

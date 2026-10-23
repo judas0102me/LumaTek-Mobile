@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'core/api_client.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home_shell.dart';
+import 'screens/platform_only_screen.dart';
 import 'services/auth_service.dart';
 import 'services/lumatek_api.dart';
 import 'theme.dart';
@@ -57,11 +58,13 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = context.watch<AuthService>().status;
+    final auth = context.watch<AuthService>();
 
-    return switch (status) {
+    return switch (auth.status) {
       AuthStatus.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
       AuthStatus.signedOut => const LoginScreen(),
+      // El superadmin no tiene empresa: todas las pantallas del panel le responderían 403.
+      AuthStatus.signedIn when auth.user?.role == 'superadmin' => const PlatformOnlyScreen(),
       AuthStatus.signedIn => const HomeShell(),
     };
   }

@@ -26,7 +26,9 @@ class _UsersScreenState extends State<UsersScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().users();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.then((_) {}, onError: (_) {});
   }
 
@@ -92,7 +94,9 @@ class _UsersScreenState extends State<UsersScreen> {
                   ),
                   subtitle: Text(
                     '${u.email}\n${u.roleLabel}${u.isCompanyOwner ? ' · Propietario' : ''}'
-                    '${u.emailVerified ? '' : ' · Sin verificar'}',
+                    '${u.emailVerified ? '' : ' · Sin verificar'}'
+                    // No puede iniciar sesión hasta que el plan lo permita.
+                    '${u.planRestricted ? ' · Restringido por el plan' : ''}',
                   ),
                   isThreeLine: true,
                   trailing: u.canManage

@@ -27,7 +27,9 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().irrigationEvents();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.then((_) {}, onError: (_) {});
   }
 

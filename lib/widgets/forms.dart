@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/json.dart';
+import '../models/models.dart';
 
 /*
 |--------------------------------------------------------------------------
@@ -112,17 +113,17 @@ Future<Json?> showZoneForm(BuildContext context, {String? name, String? descript
   );
 }
 
-/// Dispositivo (ESP32, etc.).
-Future<Json?> showDeviceForm(BuildContext context) {
-  final nameCtrl = TextEditingController();
-  final codeCtrl = TextEditingController();
-  final typeCtrl = TextEditingController(text: 'esp32');
-  var connection = 'wifi';
+/// Dispositivo (ESP32, etc.). Con [device] edita uno existente.
+Future<Json?> showDeviceForm(BuildContext context, {Device? device}) {
+  final nameCtrl = TextEditingController(text: device?.name);
+  final codeCtrl = TextEditingController(text: device?.deviceCode);
+  final typeCtrl = TextEditingController(text: device?.deviceType ?? 'esp32');
+  var connection = device?.connectionType ?? 'wifi';
 
   return _sheet<Json>(
     context,
     _SheetForm(
-      title: 'Nuevo dispositivo',
+      title: device == null ? 'Nuevo dispositivo' : 'Editar dispositivo',
       fields: (setState) => [
         TextFormField(
           controller: nameCtrl,
@@ -164,15 +165,16 @@ Future<Json?> showDeviceForm(BuildContext context) {
 }
 
 /// Sensor de temperatura, humedad del suelo o humedad ambiental.
-Future<Json?> showSensorForm(BuildContext context) {
-  final nameCtrl = TextEditingController();
-  final codeCtrl = TextEditingController();
-  var type = 'temperature';
+/// Con [sensor] edita uno existente y conserva su modelo y posición.
+Future<Json?> showSensorForm(BuildContext context, {Sensor? sensor}) {
+  final nameCtrl = TextEditingController(text: sensor?.name);
+  final codeCtrl = TextEditingController(text: sensor?.sensorCode);
+  var type = sensor?.sensorType ?? 'temperature';
 
   return _sheet<Json>(
     context,
     _SheetForm(
-      title: 'Nuevo sensor',
+      title: sensor == null ? 'Nuevo sensor' : 'Editar sensor',
       fields: (setState) => [
         DropdownButtonFormField<String>(
           initialValue: type,
@@ -200,6 +202,12 @@ Future<Json?> showSensorForm(BuildContext context) {
         'name': nameCtrl.text.trim(),
         'sensor_code': codeCtrl.text.trim(),
         'sensor_type': type,
+        // El backend borra estos datos si no se envían.
+        if (sensor != null) ...{
+          'model': sensor.model,
+          'position_x': sensor.positionX,
+          'position_y': sensor.positionY,
+        },
       },
     ),
   );

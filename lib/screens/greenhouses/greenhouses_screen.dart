@@ -27,7 +27,9 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
 
   Future<void> _reload() async {
     final future = context.read<LumatekApi>().greenhouses();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.catchError((_) => <Greenhouse>[]);
   }
 
@@ -82,9 +84,11 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
                           '${g.cropType} · ${formatNumber(g.area, decimals: 0)} m²\n${g.location}',
                         ),
                         isThreeLine: true,
-                        trailing: g.status == 'active'
-                            ? const Icon(Icons.chevron_right)
-                            : const StatusChip(label: 'Inactivo', tone: Tone.neutral),
+                        trailing: g.planRestricted
+                            ? const PlanRestrictedChip()
+                            : g.status == 'active'
+                                ? const Icon(Icons.chevron_right)
+                                : const StatusChip(label: 'Inactivo', tone: Tone.neutral),
                         onTap: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(

@@ -177,6 +177,7 @@ class Greenhouse {
     required this.plantingDate,
     required this.nominalFlow,
     required this.status,
+    this.planRestricted = false,
     required this.thresholds,
   });
 
@@ -188,6 +189,9 @@ class Greenhouse {
   final DateTime? plantingDate;
   final double? nominalFlow;
   final String status;
+
+  /// Bloqueado porque excede los límites del plan de la empresa.
+  final bool planRestricted;
   final List<GreenhouseThreshold> thresholds;
 
   GreenhouseThreshold? threshold(String variable) {
@@ -207,6 +211,7 @@ class Greenhouse {
         plantingDate: _dateOnly(json['planting_date']),
         nominalFlow: asDouble(json['nominal_flow']),
         status: asString(json['status']) ?? 'active',
+        planRestricted: asBool(json['plan_restricted']),
         thresholds: asList(json['thresholds']).map(GreenhouseThreshold.fromJson).toList(),
       );
 
@@ -245,6 +250,7 @@ class Zone {
     required this.name,
     required this.description,
     required this.status,
+    this.planRestricted = false,
     required this.devicesCount,
   });
 
@@ -253,6 +259,9 @@ class Zone {
   final String name;
   final String? description;
   final String status;
+
+  /// Bloqueado porque excede los límites del plan de la empresa.
+  final bool planRestricted;
   final int devicesCount;
 
   bool get isActive => status == 'active';
@@ -263,6 +272,7 @@ class Zone {
         name: asString(json['name']) ?? '',
         description: asString(json['description']),
         status: asString(json['status']) ?? 'active',
+        planRestricted: asBool(json['plan_restricted']),
         devicesCount: asInt(json['devices_count']) ?? 0,
       );
 }
@@ -310,6 +320,10 @@ class Sensor {
     required this.sensorType,
     required this.unit,
     required this.status,
+    this.planRestricted = false,
+    this.model,
+    this.positionX,
+    this.positionY,
     required this.latestValue,
     required this.latestAt,
   });
@@ -322,6 +336,14 @@ class Sensor {
   final String sensorType;
   final String unit;
   final String status;
+
+  /// Bloqueado porque excede los límites del plan de la empresa.
+  final bool planRestricted;
+
+  /// Datos que la app no edita pero debe conservar al guardar (mapa de la web).
+  final String? model;
+  final double? positionX;
+  final double? positionY;
   final double? latestValue;
   final DateTime? latestAt;
 
@@ -336,6 +358,10 @@ class Sensor {
       sensorType: asString(json['sensor_type']) ?? '',
       unit: asString(json['unit']) ?? '',
       status: asString(json['status']) ?? 'active',
+      planRestricted: asBool(json['plan_restricted']),
+      model: asString(json['model']),
+      positionX: asDouble(json['position_x']),
+      positionY: asDouble(json['position_y']),
       latestValue: asDouble(reading['value']),
       latestAt: asDate(reading['recorded_at']),
     );
@@ -679,6 +705,7 @@ class CompanyUser {
     required this.name,
     required this.email,
     required this.status,
+    this.planRestricted = false,
     required this.emailVerified,
     required this.role,
     required this.roleLabel,
@@ -691,6 +718,9 @@ class CompanyUser {
   final String name;
   final String email;
   final String status;
+
+  /// Bloqueado porque excede los límites del plan de la empresa.
+  final bool planRestricted;
   final bool emailVerified;
   final String role;
   final String roleLabel;
@@ -707,6 +737,7 @@ class CompanyUser {
       name: asString(json['name']) ?? '',
       email: asString(json['email']) ?? '',
       status: asString(json['status']) ?? 'active',
+      planRestricted: asBool(json['plan_restricted']),
       emailVerified: asBool(json['email_verified']),
       role: asString(role['name']) ?? '',
       roleLabel: asString(role['label']) ?? '',

@@ -58,7 +58,9 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
 
   Future<void> _reload() async {
     final future = _load();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     await future.then((_) {}, onError: (_) {});
   }
 
@@ -90,6 +92,25 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
     if (ok) _reload();
   }
 
+  Future<void> _toggleStatus(Greenhouse greenhouse) async {
+    final activate = greenhouse.status != 'active';
+    final sure = await confirm(
+      context,
+      title: activate ? 'Activar invernadero' : 'Desactivar invernadero',
+      message: activate
+          ? '¿Activar ${greenhouse.name}?'
+          : '${greenhouse.name} dejará de aparecer en el monitoreo y no se podrá regar. ¿Continuar?',
+      confirmLabel: activate ? 'Activar' : 'Desactivar',
+    );
+    if (!sure || !mounted) return;
+
+    final ok = await runAction(
+      context,
+      () => context.read<LumatekApi>().setGreenhouseStatus(greenhouse.id, activate),
+    );
+    if (ok) _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AsyncBody<_GreenhouseData>(
@@ -97,11 +118,15 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
       onRetry: _reload,
       builder: (context, data) {
         final g = data.greenhouse;
+        final active = g.status == 'active';
+        // Bloqueado por el plan: se puede consultar, pero sin acciones.
+        final restricted = g.planRestricted;
+
         return Scaffold(
           appBar: AppBar(
             title: Text(g.name),
             actions: [
-              IconButton(
+              if (!restricted) IconButton(
                 tooltip: 'Editar',
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () async {
@@ -111,18 +136,40 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                   if (saved == true) _reload();
                 },
               ),
+              if (!restricted)
+                PopupMenuButton<String>(
+                  tooltip: 'Opciones del invernadero',
+                  onSelected: (_) => _toggleStatus(g),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'status',
+                      child: Text(active ? 'Desactivar invernadero' : 'Activar invernadero'),
+                    ),
+                  ],
+                ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: _addZone,
-            icon: const Icon(Icons.add),
-            label: const Text('Zona'),
-          ),
+          floatingActionButton: restricted || !active
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: _addZone,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Zona'),
+                ),
           body: RefreshIndicator(
             onRefresh: _reload,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               children: [
+                if (restricted) const PlanRestrictedNotice(what: 'Este invernadero'),
+                if (!active && !restricted)
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: StatusChip(label: 'Inactivo', tone: Tone.neutral),
+                    ),
+                  ),
                 if (data.metrics != null)
                   Card(
                     child: Padding(
@@ -160,12 +207,14 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => _irrigateAll(g),
-                  icon: const Icon(Icons.water_drop_outlined),
-                  label: const Text('Regar todo el invernadero'),
-                ),
+                if (active && !restricted) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => _irrigateAll(g),
+                    icon: const Icon(Icons.water_drop_outlined),
+                    label: const Text('Regar todo el invernadero'),
+                  ),
+                ],
                 SectionTitle('Zonas (${data.zones.length})'),
                 if (data.zones.isEmpty)
                   const EmptyState(
@@ -189,9 +238,11 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                           '${zone.devicesCount} dispositivo${zone.devicesCount == 1 ? '' : 's'}',
                         ),
                         isThreeLine: true,
-                        trailing: zone.isActive
-                            ? const Icon(Icons.chevron_right)
-                            : const StatusChip(label: 'Inactiva', tone: Tone.neutral),
+                        trailing: zone.planRestricted
+                            ? const PlanRestrictedChip()
+                            : zone.isActive
+                                ? const Icon(Icons.chevron_right)
+                                : const StatusChip(label: 'Inactiva', tone: Tone.neutral),
                         onTap: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(

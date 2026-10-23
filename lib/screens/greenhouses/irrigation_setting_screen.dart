@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/formatters.dart';
+import '../../core/json.dart';
 import '../../models/models.dart';
 import '../../services/lumatek_api.dart';
 import '../../theme.dart';
@@ -50,28 +51,58 @@ class _IrrigationSettingScreenState extends State<IrrigationSettingScreen> {
     _water.text = s.waterLiters == null ? '' : formatNumber(s.waterLiters);
   }
 
-  Future<void> _save() async {
+  /// Datos del formulario listos para la API, o null si no son válidos.
+  Json? _formData() {
     final duration = int.tryParse(_duration.text);
     final cooldown = int.tryParse(_cooldown.text);
 
     if (duration == null || duration < 1 || duration > 1440) {
       showMessage(context, 'La duración debe ser de 1 a 1440 minutos.', error: true);
-      return;
+      return null;
     }
     if (cooldown == null || cooldown < 1 || cooldown > 10080) {
       showMessage(context, 'La espera debe ser de 1 a 10080 minutos.', error: true);
-      return;
+      return null;
     }
+
+    return {
+      'automatic_enabled': _automatic,
+      'duration_minutes': duration,
+      'cooldown_minutes': cooldown,
+      'water_liters': double.tryParse(_water.text),
+    };
+  }
+
+  Future<void> _save() async {
+    final data = _formData();
+    if (data == null) return;
 
     setState(() => _saving = true);
     final ok = await runAction(
       context,
-      () => context.read<LumatekApi>().saveIrrigationSetting(widget.zone.id, {
-        'automatic_enabled': _automatic,
-        'duration_minutes': duration,
-        'cooldown_minutes': cooldown,
-        'water_liters': double.tryParse(_water.text),
-      }),
+      () => context.read<LumatekApi>().saveIrrigationSetting(widget.zone.id, data),
+    );
+    if (mounted) setState(() => _saving = false);
+    if (ok && mounted) Navigator.of(context).pop();
+  }
+
+  /// Igual que en la web: copia esta configuración a todas las zonas activas del invernadero.
+  Future<void> _applyToAll() async {
+    final data = _formData();
+    if (data == null) return;
+
+    final sure = await confirm(
+      context,
+      title: 'Aplicar a todas las zonas',
+      message: '¿Aplicar esta configuración de riego automático a todas las zonas activas del invernadero?',
+      confirmLabel: 'Aplicar',
+    );
+    if (!sure || !mounted) return;
+
+    setState(() => _saving = true);
+    final ok = await runAction(
+      context,
+      () => context.read<LumatekApi>().saveGreenhouseIrrigationSetting(widget.zone.greenhouseId, data),
     );
     if (mounted) setState(() => _saving = false);
     if (ok && mounted) Navigator.of(context).pop();
@@ -136,6 +167,12 @@ class _IrrigationSettingScreenState extends State<IrrigationSettingScreen> {
               FilledButton(
                 onPressed: _saving ? null : _save,
                 child: Text(_saving ? 'Guardando...' : 'Guardar'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _applyToAll,
+                icon: const Icon(Icons.select_all),
+                label: const Text('Aplicar a todas las zonas'),
               ),
             ],
           );
