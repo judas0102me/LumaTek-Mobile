@@ -84,9 +84,11 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
                           '${g.cropType} · ${formatNumber(g.area, decimals: 0)} m²\n${g.location}',
                         ),
                         isThreeLine: true,
-                        trailing: g.status == 'active'
-                            ? const Icon(Icons.chevron_right)
-                            : const StatusChip(label: 'Inactivo', tone: Tone.neutral),
+                        trailing: g.planRestricted
+                            ? const PlanRestrictedChip()
+                            : g.status == 'active'
+                                ? const Icon(Icons.chevron_right)
+                                : const StatusChip(label: 'Inactivo', tone: Tone.neutral),
                         onTap: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(
