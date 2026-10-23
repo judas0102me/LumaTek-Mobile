@@ -7,12 +7,14 @@ App móvil (Flutter) de LumaTek para monitorear invernaderos. Usa la misma API c
 | Pestaña | Qué hace |
 |---|---|
 | Inicio | Resumen, lecturas actuales de cada invernadero y alertas recientes |
-| Invernaderos | Crear y editar invernaderos → zonas → dispositivos → sensores; riego manual y automático por zona |
+| Invernaderos | Crear, editar, activar y desactivar invernaderos → zonas → dispositivos → sensores; riego manual y automático por zona o para todas las zonas |
 | Alertas | Filtrar por estado, marcar como atendida o resuelta |
 | Riego | Riegos en curso (finalizar o cancelar), recientes, iniciar un riego |
 | Más | Historial con gráfica, reportes (con PDF), usuarios y configuración (solo administradores), cerrar sesión |
 
 Login con correo y contraseña, registro, recuperación de contraseña e inicio de sesión con Google.
+
+Lo que excede los límites del plan (`plan_restricted`) se marca como **"Restringido por el plan"**: se puede consultar pero no modificar ni regar. Las cuentas de **superadmin** ven un aviso para usar la versión web, donde está el panel de plataforma.
 
 **Luma**, el asistente de LumaTek, está en el botón flotante de todas las pestañas: resume tus invernaderos, da consejos agronómicos y revisa fotos de posibles plagas (cámara o galería). Usa `POST /api/chat` del backend (contrato en `docs/chatbot.md` de LumaTek-Web). La conversación vive en memoria: se borra al cerrar sesión o la app. El backend necesita `ANTHROPIC_API_KEY` en su `.env`; sin ella, Luma responde "no disponible".
 
