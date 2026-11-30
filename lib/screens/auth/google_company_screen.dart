@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/auth_service.dart';
 import '../../widgets/common.dart';
+import '../../widgets/terms_checkbox.dart';
 import 'auth_layout.dart';
 
 /// "Un paso más": igual que en la web, la cuenta de Google es nueva
@@ -19,6 +20,7 @@ class GoogleCompanyScreen extends StatefulWidget {
 class _GoogleCompanyScreenState extends State<GoogleCompanyScreen> {
   final _company = TextEditingController();
   bool _loading = false;
+  bool _terms = false;
   String? _error;
 
   @override
@@ -30,6 +32,10 @@ class _GoogleCompanyScreenState extends State<GoogleCompanyScreen> {
   Future<void> _submit() async {
     if (_company.text.trim().isEmpty) {
       setState(() => _error = 'El nombre de la empresa es obligatorio.');
+      return;
+    }
+    if (!_terms) {
+      setState(() => _error = termsRequiredMessage);
       return;
     }
 
@@ -74,7 +80,9 @@ class _GoogleCompanyScreenState extends State<GoogleCompanyScreen> {
               hintText: 'Ej. Invernaderos del Sur',
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
+          TermsCheckbox(value: _terms, onChanged: (v) => setState(() => _terms = v)),
+          const SizedBox(height: 16),
           FilledButton(
             onPressed: _loading ? null : _submit,
             child: _loading

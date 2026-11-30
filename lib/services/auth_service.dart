@@ -91,6 +91,7 @@ class AuthService extends ChangeNotifier {
     required String email,
     required String password,
     required String passwordConfirmation,
+    required bool termsAccepted,
   }) async {
     final json = await client.post('/register', {
       'company_name': companyName.trim(),
@@ -98,6 +99,7 @@ class AuthService extends ChangeNotifier {
       'email': email.trim(),
       'password': password,
       'password_confirmation': passwordConfirmation,
+      'terms_accepted': termsAccepted,
     });
     return asString(json['message']) ?? 'Registro realizado. Revisa tu correo para verificar tu cuenta.';
   }
@@ -147,13 +149,15 @@ class AuthService extends ChangeNotifier {
 
   /// Segundo paso para cuentas nuevas: crea la empresa y entra.
   Future<void> completeGoogleSignup(String idToken, String companyName) =>
-      _sendGoogleToken(idToken, companyName: companyName.trim());
+      _sendGoogleToken(idToken, companyName: companyName.trim(), termsAccepted: true);
 
-  Future<void> _sendGoogleToken(String idToken, {String? companyName}) async {
+  Future<void> _sendGoogleToken(String idToken, {String? companyName, bool termsAccepted = false}) async {
     try {
       final json = await client.post('/auth/google', {
         'id_token': idToken,
         'company_name': companyName,
+        // Solo al crear la cuenta; el inicio de sesión normal no lo manda.
+        if (termsAccepted) 'terms_accepted': true,
       });
       await _saveSession(json);
     } on ApiException catch (error) {

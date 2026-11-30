@@ -34,4 +34,13 @@ class AppConfig {
       String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
 
   static bool get googleEnabled => googleServerClientId.isNotEmpty;
+
+  /// Página pública de Términos y Condiciones (la sirve Laravel, fuera de /api).
+  static String get termsUrl => termsUrlFrom(apiUrl);
+
+  static String termsUrlFrom(String apiUrl) {
+    var base = apiUrl.endsWith('/') ? apiUrl.substring(0, apiUrl.length - 1) : apiUrl;
+    if (base.endsWith('/api')) base = base.substring(0, base.length - 4);
+    return '$base/terminos';
+  }
 }

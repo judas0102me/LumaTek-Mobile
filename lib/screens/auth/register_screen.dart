@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/auth_service.dart';
 import '../../widgets/common.dart';
+import '../../widgets/terms_checkbox.dart';
 import 'auth_layout.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -21,6 +22,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmation = TextEditingController();
 
   bool _obscure = true;
+  bool _terms = false;
+  String? _termsError;
   bool _loading = false;
   Object? _error;
   String? _success;
@@ -46,7 +49,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final valid = _formKey.currentState!.validate();
+    setState(() => _termsError = _terms ? null : termsRequiredMessage);
+    if (!valid || !_terms) return;
 
     setState(() {
       _loading = true;
@@ -60,6 +65,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             email: _email.text,
             password: _password.text,
             passwordConfirmation: _confirmation.text,
+            termsAccepted: _terms,
           );
       if (mounted) setState(() => _success = message);
     } catch (error) {
@@ -155,7 +161,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
               decoration: const InputDecoration(labelText: 'Confirmar contraseña'),
               validator: (v) => v != _password.text ? 'Las contraseñas no coinciden.' : null,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+            TermsCheckbox(
+              value: _terms,
+              errorText: _termsError ?? fieldError(_error, 'terms_accepted'),
+              onChanged: (v) => setState(() {
+                _terms = v;
+                if (v) _termsError = null;
+              }),
+            ),
+            const SizedBox(height: 16),
             FilledButton(
               onPressed: _loading ? null : _submit,
               child: _loading
