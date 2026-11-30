@@ -5,6 +5,7 @@ import '../config.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/terms_checkbox.dart';
 import 'history_screen.dart';
 import 'reports_screen.dart';
 import 'settings_screen.dart';
@@ -90,6 +91,15 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
           ],
+          const SectionTitle('Legal'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Términos y Condiciones'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: openTerms,
+            ),
+          ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: LumaColors.critical),
