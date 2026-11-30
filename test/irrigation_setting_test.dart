@@ -13,8 +13,8 @@ import 'package:lumatek_mobile/core/api_client.dart';
 import 'package:lumatek_mobile/core/json.dart';
 import 'package:lumatek_mobile/models/models.dart';
 import 'package:lumatek_mobile/screens/greenhouses/irrigation_setting_screen.dart';
-import 'package:lumatek_mobile/services/lumatek_api.dart';
-import 'package:provider/provider.dart';
+
+import 'helpers/session.dart';
 
 Json fixture(String name) => jsonDecode(File('test/fixtures/$name.json').readAsStringSync()) as Json;
 
@@ -39,12 +39,7 @@ void main() {
     );
     final zone = Zone.fromJson(asList(fixture('zones')['data']).first);
 
-    await tester.pumpWidget(
-      Provider(
-        create: (_) => LumatekApi(client),
-        child: MaterialApp(home: IrrigationSettingScreen(zone: zone)),
-      ),
-    );
+    await tester.pumpWidget(withSession(client, IrrigationSettingScreen(zone: zone)));
     await tester.pumpAndSettle();
   }
 

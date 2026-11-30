@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/formatters.dart';
+import '../../core/permissions.dart';
 import '../../models/models.dart';
 import '../../services/lumatek_api.dart';
 import '../../theme.dart';
@@ -122,12 +123,14 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
         final active = g.status == 'active';
         // Bloqueado por el plan: se puede consultar, pero sin acciones.
         final restricted = g.planRestricted;
+        // El empleado consulta y riega; administrar es solo para administradores.
+        final manage = canManage(context) && !restricted;
 
         return Scaffold(
           appBar: AppBar(
             title: Text(g.name),
             actions: [
-              if (!restricted) IconButton(
+              if (manage) IconButton(
                 tooltip: 'Editar',
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () async {
@@ -137,7 +140,7 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                   if (saved == true) _reload();
                 },
               ),
-              if (!restricted)
+              if (manage)
                 PopupMenuButton<String>(
                   tooltip: 'Opciones del invernadero',
                   onSelected: (_) => _toggleStatus(g),
@@ -150,7 +153,7 @@ class _GreenhouseDetailScreenState extends State<GreenhouseDetailScreen> {
                 ),
             ],
           ),
-          floatingActionButton: restricted || !active
+          floatingActionButton: !manage || !active
               ? null
               : FloatingActionButton.extended(
                   onPressed: _addZone,

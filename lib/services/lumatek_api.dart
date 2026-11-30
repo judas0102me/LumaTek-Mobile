@@ -118,6 +118,21 @@ class LumatekApi implements LumaChatApi, SubscriptionApi {
     return asString(json['message']) ?? 'Estado actualizado.';
   }
 
+  /// Aprueba el desafío que muestra el ESP32 en la red local (igual que "Vincular / renovar" en la web).
+  Future<String> approvePairing(int deviceId, {required String pairingId, required String operatorProof}) async {
+    final json = await client.post('/devices/$deviceId/pairing', {
+      'pairing_id': pairingId,
+      'operator_proof': operatorProof,
+    });
+    return asString(json['message']) ?? 'Autorizado.';
+  }
+
+  /// Revoca la credencial del ESP32 y cancela vinculaciones pendientes.
+  Future<String> revokePairing(int deviceId) async {
+    final json = await client.delete('/devices/$deviceId/pairing');
+    return asString(json['message']) ?? 'Vinculación revocada.';
+  }
+
   Future<List<Sensor>> sensors(int deviceId) async {
     final json = await client.get('/devices/$deviceId/sensors');
     return asList(json['data']).map(Sensor.fromJson).toList();

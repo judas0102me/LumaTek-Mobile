@@ -11,8 +11,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lumatek_mobile/core/api_client.dart';
 import 'package:lumatek_mobile/core/json.dart';
 import 'package:lumatek_mobile/screens/greenhouses/greenhouse_detail_screen.dart';
-import 'package:lumatek_mobile/services/lumatek_api.dart';
-import 'package:provider/provider.dart';
+
+import 'helpers/session.dart';
 
 Json fixture(String name) => jsonDecode(File('test/fixtures/$name.json').readAsStringSync()) as Json;
 
@@ -29,7 +29,7 @@ void main() {
     zones = asList(fixture('zones')['data']);
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {String role = 'company_admin'}) async {
     tester.view
       ..physicalSize = const Size(900, 2400)
       ..devicePixelRatio = 1;
@@ -57,10 +57,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      Provider(
-        create: (_) => LumatekApi(client),
-        child: MaterialApp(home: GreenhouseDetailScreen(greenhouseId: greenhouse['id'] as int)),
-      ),
+      withSession(client, GreenhouseDetailScreen(greenhouseId: greenhouse['id'] as int), role: role),
     );
     await tester.pumpAndSettle();
   }
@@ -121,5 +118,14 @@ void main() {
     greenhouse = {...greenhouse, 'plan_restricted': true};
     await open(tester);
     expect(find.text('Humedad del suelo · últimas 24 h'), findsNothing);
+  });
+
+  testWidgets('el empleado ve el invernadero y puede regarlo, pero no administrarlo', (tester) async {
+    await open(tester, role: 'employee');
+
+    expect(find.text('Regar todo el invernadero'), findsOneWidget);
+    expect(find.byTooltip('Editar'), findsNothing);
+    expect(find.byTooltip('Opciones del invernadero'), findsNothing);
+    expect(find.widgetWithText(FloatingActionButton, 'Zona'), findsNothing);
   });
 }

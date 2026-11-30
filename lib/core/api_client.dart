@@ -89,6 +89,8 @@ class ApiClient {
         () => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body ?? {})),
       );
 
+  Future<Json> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
+
   /// Envía un formulario multipart (por ejemplo, el chat de Luma con una foto).
   Future<Json> postMultipart(
     String path, {

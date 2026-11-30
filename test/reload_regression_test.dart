@@ -13,8 +13,8 @@ import 'package:lumatek_mobile/core/api_client.dart';
 import 'package:lumatek_mobile/core/json.dart';
 import 'package:lumatek_mobile/models/models.dart';
 import 'package:lumatek_mobile/screens/greenhouses/zone_detail_screen.dart';
-import 'package:lumatek_mobile/services/lumatek_api.dart';
-import 'package:provider/provider.dart';
+
+import 'helpers/session.dart';
 
 Json fixture(String name) => jsonDecode(File('test/fixtures/$name.json').readAsStringSync()) as Json;
 
@@ -38,12 +38,7 @@ void main() {
       }),
     );
     final zone = Zone.fromJson(asList(fixture('zones')['data']).first);
-    await tester.pumpWidget(
-      Provider(
-        create: (_) => LumatekApi(client),
-        child: MaterialApp(home: ZoneDetailScreen(zone: zone, greenhouseName: 'Invernadero Norte')),
-      ),
-    );
+    await tester.pumpWidget(withSession(client, ZoneDetailScreen(zone: zone, greenhouseName: 'Invernadero Norte')));
     await tester.pumpAndSettle();
 
     final device = asList(fixture('devices')['data']).first['name'] as String;

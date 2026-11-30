@@ -12,8 +12,8 @@ import 'package:lumatek_mobile/core/api_client.dart';
 import 'package:lumatek_mobile/core/json.dart';
 import 'package:lumatek_mobile/screens/greenhouses/greenhouses_screen.dart';
 import 'package:lumatek_mobile/screens/users_screen.dart';
-import 'package:lumatek_mobile/services/lumatek_api.dart';
-import 'package:provider/provider.dart';
+
+import 'helpers/session.dart';
 
 Json fixture(String name) => jsonDecode(File('test/fixtures/$name.json').readAsStringSync()) as Json;
 
@@ -22,14 +22,12 @@ Json restrictFirst(String name) {
   return {'data': [{...list.first, 'plan_restricted': true}, ...list.skip(1)]};
 }
 
-Future<void> open(WidgetTester tester, Widget screen, Json body) async {
+Future<void> open(WidgetTester tester, Widget screen, Json body, {String role = 'company_admin'}) async {
   final client = ApiClient(
     client: MockClient((_) async => http.Response.bytes(utf8.encode(jsonEncode(body)), 200,
         headers: {'content-type': 'application/json; charset=utf-8'})),
   );
-  await tester.pumpWidget(
-    Provider(create: (_) => LumatekApi(client), child: MaterialApp(home: screen)),
-  );
+  await tester.pumpWidget(withSession(client, screen, role: role));
   await tester.pumpAndSettle();
 }
 
@@ -52,5 +50,17 @@ void main() {
     await open(tester, const GreenhousesScreen(), fixture('greenhouses'));
 
     expect(find.text('Restringido por el plan'), findsNothing);
+  });
+
+  testWidgets('el empleado no ve "Nuevo" invernadero', (tester) async {
+    await open(tester, const GreenhousesScreen(), fixture('greenhouses'), role: 'employee');
+
+    expect(find.text('Nuevo'), findsNothing);
+  });
+
+  testWidgets('el administrador sí ve "Nuevo" invernadero', (tester) async {
+    await open(tester, const GreenhousesScreen(), fixture('greenhouses'));
+
+    expect(find.text('Nuevo'), findsOneWidget);
   });
 }
