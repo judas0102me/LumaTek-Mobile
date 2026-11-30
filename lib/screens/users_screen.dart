@@ -135,6 +135,7 @@ class _UserFormState extends State<_UserForm> {
   late final _name = TextEditingController(text: widget.user?.name);
   late final _email = TextEditingController(text: widget.user?.email);
   final _password = TextEditingController();
+  final _confirmation = TextEditingController();
   late String _role = widget.user?.role ?? 'employee';
   bool _saving = false;
   Object? _error;
@@ -146,6 +147,7 @@ class _UserFormState extends State<_UserForm> {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _confirmation.dispose();
     super.dispose();
   }
 
@@ -160,7 +162,11 @@ class _UserFormState extends State<_UserForm> {
       'name': _name.text.trim(),
       'email': _email.text.trim(),
       'role': _role,
-      if (!_editing) 'password': _password.text,
+      if (!_editing) ...{
+        'password': _password.text,
+        // El servidor exige la confirmación (regla "confirmed"), igual que en la web.
+        'password_confirmation': _confirmation.text,
+      },
     };
 
     try {
@@ -210,6 +216,13 @@ class _UserFormState extends State<_UserForm> {
                     errorText: fieldError(_error, 'password'),
                   ),
                   validator: (v) => (v == null || v.length < 8) ? 'Mínimo 8 caracteres.' : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _confirmation,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'Confirmar contraseña'),
+                  validator: (v) => v != _password.text ? 'Las contraseñas no coinciden.' : null,
                 ),
               ],
               const SizedBox(height: 14),
