@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/formatters.dart';
+import '../../core/permissions.dart';
 import '../../models/models.dart';
 import '../../services/lumatek_api.dart';
 import '../../theme.dart';
@@ -42,15 +43,19 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final manage = canManage(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Invernaderos')),
-      floatingActionButton: FloatingActionButton.extended(
-        // Etiqueta propia: las pestañas del panel viven a la vez (IndexedStack).
-        heroTag: 'greenhouses-new',
-        onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: const Text('Nuevo'),
-      ),
+      // Registrar invernaderos es solo para administradores (igual que la web).
+      floatingActionButton: !manage
+          ? null
+          : FloatingActionButton.extended(
+              // Etiqueta propia: las pestañas del panel viven a la vez (IndexedStack).
+              heroTag: 'greenhouses-new',
+              onPressed: _create,
+              icon: const Icon(Icons.add),
+              label: const Text('Nuevo'),
+            ),
       body: AsyncBody<List<Greenhouse>>(
         future: _future,
         onRetry: _reload,
@@ -58,10 +63,12 @@ class _GreenhousesScreenState extends State<GreenhousesScreen> {
           onRefresh: _reload,
           child: greenhouses.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     EmptyState(
                       icon: Icons.eco_outlined,
-                      message: 'Aún no tienes invernaderos. Presiona "Nuevo" para registrar el primero.',
+                      message: manage
+                          ? 'Aún no tienes invernaderos. Presiona "Nuevo" para registrar el primero.'
+                          : 'Aún no hay invernaderos registrados.',
                     ),
                   ],
                 )

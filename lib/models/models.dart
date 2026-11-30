@@ -287,6 +287,11 @@ class Device {
     required this.status,
     required this.lastConnectionAt,
     required this.sensorsCount,
+    this.boardModel,
+    this.measurementInterval = 60,
+    this.pairedAt,
+    this.connectionStatus,
+    this.connectionLabel,
   });
 
   final int id;
@@ -297,6 +302,17 @@ class Device {
   final String status;
   final DateTime? lastConnectionAt;
   final int sensorsCount;
+
+  /// Placa compatible (hoy solo esp32_devkit_v1).
+  final String? boardModel;
+
+  /// Cada cuántos segundos mide el ESP32 (10 a 3600).
+  final int measurementInterval;
+  final DateTime? pairedAt;
+
+  /// Estado de la credencial IoT calculado por el servidor (p. ej. "Pendiente de vinculación").
+  final String? connectionStatus;
+  final String? connectionLabel;
 
   bool get isActive => status == 'active';
 
@@ -309,6 +325,11 @@ class Device {
         status: asString(json['status']) ?? 'active',
         lastConnectionAt: asDate(json['last_connection_at']),
         sensorsCount: asInt(json['sensors_count']) ?? 0,
+        boardModel: asString(json['board_model']),
+        measurementInterval: asInt(json['measurement_interval']) ?? 60,
+        pairedAt: asDate(json['paired_at']),
+        connectionStatus: asString(json['connection_status']),
+        connectionLabel: asString(json['connection_label']),
       );
 }
 
@@ -322,6 +343,9 @@ class Sensor {
     required this.status,
     this.planRestricted = false,
     this.model,
+    this.pin,
+    this.calibrationDry,
+    this.calibrationWet,
     this.positionX,
     this.positionY,
     required this.latestValue,
@@ -340,8 +364,17 @@ class Sensor {
   /// Bloqueado porque excede los límites del plan de la empresa.
   final bool planRestricted;
 
-  /// Datos que la app no edita pero debe conservar al guardar (mapa de la web).
+  /// Hardware del sensor: DHT22 (temperatura y humedad ambiental) o analog_soil.
   final String? model;
+
+  /// Pin GPIO del ESP32 al que está conectado.
+  final int? pin;
+
+  /// Calibración del sensor de suelo (lecturas ADC 0–4095); sin ella mide en RAW.
+  final double? calibrationDry;
+  final double? calibrationWet;
+
+  /// Posición en el mapa del invernadero (0–100 %).
   final double? positionX;
   final double? positionY;
   final double? latestValue;
@@ -360,6 +393,9 @@ class Sensor {
       status: asString(json['status']) ?? 'active',
       planRestricted: asBool(json['plan_restricted']),
       model: asString(json['model']),
+      pin: asInt(json['pin']),
+      calibrationDry: asDouble(asMap(json['calibration'])['dry']),
+      calibrationWet: asDouble(asMap(json['calibration'])['wet']),
       positionX: asDouble(json['position_x']),
       positionY: asDouble(json['position_y']),
       latestValue: asDouble(reading['value']),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/formatters.dart';
+import '../../core/permissions.dart';
 import '../../models/models.dart';
 import '../../services/lumatek_api.dart';
 import '../../theme.dart';
@@ -104,17 +105,44 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
     if (ok) _reload();
   }
 
-  Future<void> _editSensor(Sensor sensor) async {
-    final data = await showSensorForm(context, sensor: sensor);
+  Future<void> _editSensor(Sensor sensor, List<Sensor> siblings) async {
+    final data = await showSensorForm(context, sensor: sensor, siblings: siblings);
     if (data == null || !mounted) return;
     final ok = await runAction(context, () => _api.updateSensor(sensor.id, data));
     if (ok) _reload();
   }
 
-  Future<void> _addSensor(Device device) async {
-    final data = await showSensorForm(context);
+  Future<void> _addSensor(Device device, List<Sensor> siblings) async {
+    final data = await showSensorForm(context, siblings: siblings);
     if (data == null || !mounted) return;
     final ok = await runAction(context, () => _api.createSensor(device.id, data));
+    if (ok) _reload();
+  }
+
+  Future<void> _pair(Device device) async {
+    final data = await showPairingForm(context, deviceName: device.name);
+    if (data == null || !mounted) return;
+    final ok = await runAction(
+      context,
+      () => _api.approvePairing(
+        device.id,
+        pairingId: data['pairing_id'] as String,
+        operatorProof: data['operator_proof'] as String,
+      ),
+    );
+    if (ok) _reload();
+  }
+
+  Future<void> _revoke(Device device) async {
+    final sure = await confirm(
+      context,
+      title: 'Revocar vinculación',
+      message: '¿Revocar la credencial de ${device.name} y cancelar vinculaciones pendientes? '
+          'Para renovarla hará falta otro desafío del ESP32.',
+      confirmLabel: 'Revocar',
+    );
+    if (!sure || !mounted) return;
+    final ok = await runAction(context, () => _api.revokePairing(device.id));
     if (ok) _reload();
   }
 
@@ -135,12 +163,14 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
   Widget build(BuildContext context) {
     // Zona bloqueada por el plan: se puede consultar, pero sin acciones.
     final restricted = _zone.planRestricted;
+    // El empleado consulta y riega; administrar es solo para administradores.
+    final manage = canManage(context) && !restricted;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(_zone.name),
         actions: [
-          if (!restricted) PopupMenuButton<String>(
+          if (manage) PopupMenuButton<String>(
             onSelected: (value) => switch (value) {
               'edit' => _editZone(),
               'status' => _toggleZone(),
@@ -156,7 +186,7 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
           ),
         ],
       ),
-      floatingActionButton: restricted
+      floatingActionButton: !manage
           ? null
           : FloatingActionButton.extended(
               onPressed: _addDevice,
@@ -183,18 +213,20 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
                     label: const Text('Regar'),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: restricted
-                        ? null
-                        : () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => IrrigationSettingScreen(zone: _zone)),
-                            ),
-                    icon: const Icon(Icons.tune),
-                    label: const Text('Riego auto.'),
+                if (canManage(context)) ...[
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: restricted
+                          ? null
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => IrrigationSettingScreen(zone: _zone)),
+                              ),
+                      icon: const Icon(Icons.tune),
+                      label: const Text('Riego auto.'),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
             const SectionTitle('Dispositivos y sensores'),
@@ -203,9 +235,11 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
               onRetry: _reload,
               builder: (context, items) {
                 if (items.isEmpty) {
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.memory,
-                    message: 'Esta zona no tiene dispositivos. Agrega uno con el botón "Dispositivo".',
+                    message: manage
+                        ? 'Esta zona no tiene dispositivos. Agrega uno con el botón "Dispositivo".'
+                        : 'Esta zona no tiene dispositivos.',
                   );
                 }
                 return Column(
@@ -213,10 +247,12 @@ class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
                     for (final item in items) ...[
                       _DeviceCard(
                         item: item,
-                        readOnly: restricted,
+                        readOnly: !manage,
                         onEdit: () => _editDevice(item.device),
-                        onEditSensor: _editSensor,
-                        onAddSensor: () => _addSensor(item.device),
+                        onPair: () => _pair(item.device),
+                        onRevoke: () => _revoke(item.device),
+                        onEditSensor: (sensor) => _editSensor(sensor, item.sensors),
+                        onAddSensor: () => _addSensor(item.device, item.sensors),
                         onToggle: () async {
                           final ok = await runAction(
                             context,
@@ -250,6 +286,8 @@ class _DeviceCard extends StatelessWidget {
     required this.item,
     required this.readOnly,
     required this.onEdit,
+    required this.onPair,
+    required this.onRevoke,
     required this.onEditSensor,
     required this.onAddSensor,
     required this.onToggle,
@@ -258,9 +296,11 @@ class _DeviceCard extends StatelessWidget {
 
   final _DeviceWithSensors item;
 
-  /// Zona restringida por el plan: sin acciones.
+  /// Zona restringida por el plan, o usuario empleado: sin acciones.
   final bool readOnly;
   final VoidCallback onEdit;
+  final VoidCallback onPair;
+  final VoidCallback onRevoke;
   final void Function(Sensor) onEditSensor;
   final VoidCallback onAddSensor;
   final VoidCallback onToggle;
@@ -278,7 +318,8 @@ class _DeviceCard extends StatelessWidget {
             leading: Icon(Icons.memory, color: d.isActive ? LumaColors.green : LumaColors.muted),
             title: Text(d.name, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
-              '${d.deviceCode} · ${d.connectionType}\nÚltima conexión: ${timeAgo(d.lastConnectionAt)}',
+              '${d.connectionLabel ?? connectionName(d.connectionType)} · cada ${d.measurementInterval} s\n'
+              '${d.deviceCode} · última conexión: ${timeAgo(d.lastConnectionAt)}',
             ),
             isThreeLine: true,
             trailing: readOnly ? null : PopupMenuButton<String>(
@@ -286,11 +327,22 @@ class _DeviceCard extends StatelessWidget {
               onSelected: (v) => switch (v) {
                 'edit' => onEdit(),
                 'sensor' => onAddSensor(),
+                'pair' => onPair(),
+                'revoke' => onRevoke(),
                 _ => onToggle(),
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: 'edit', child: Text('Editar dispositivo')),
                 const PopupMenuItem(value: 'sensor', child: Text('Agregar sensor')),
+                // El servidor solo vincula ESP32 activos por Wi-Fi.
+                if (d.connectionType == 'wifi' && d.isActive)
+                  const PopupMenuItem(value: 'pair', child: Text('Vincular / renovar'))
+                else
+                  PopupMenuItem(
+                    enabled: false,
+                    child: Text(d.isActive ? 'Para vincular, cámbialo a Wi-Fi' : 'Actívalo para vincularlo'),
+                  ),
+                const PopupMenuItem(value: 'revoke', child: Text('Revocar vinculación')),
                 PopupMenuItem(
                   value: 'status',
                   child: Text(d.isActive ? 'Desactivar dispositivo' : 'Activar dispositivo'),
