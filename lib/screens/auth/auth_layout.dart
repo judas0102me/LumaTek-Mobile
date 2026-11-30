@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme.dart';
+import '../../widgets/brand_logo.dart';
 
 /// Estructura común de login, registro y recuperación.
 class AuthLayout extends StatelessWidget {
@@ -31,8 +32,9 @@ class AuthLayout extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (!showBack) ...[
-                    Center(
-                      child: Image.asset('assets/images/lumatek-logo.png', height: 72),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: BrandLogo(),
                     ),
                     const SizedBox(height: 28),
                   ],
